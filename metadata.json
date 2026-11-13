@@ -1,0 +1,8 @@
+{
+  "name": "Maison Sōl — Contemporary Apparel",
+  "description": "Minimalist luxury fashion e-commerce storefront for men and women featuring editorial collections, filtering, cart, checkout, and a Spring Boot Java backend.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

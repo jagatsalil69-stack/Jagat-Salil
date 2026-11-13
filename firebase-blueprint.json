@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly minimal authenticated user profile for New Way storefront.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the storefront header and account modal.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII contact and Indian shipping details belonging exclusively to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching parent document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Customer email address.",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer contact phone number.",
+          "maxLength": 32
+        },
+        "address": {
+          "type": "string",
+          "description": "Street shipping address.",
+          "maxLength": 240
+        },
+        "city": {
+          "type": "string",
+          "description": "Destination city.",
+          "maxLength": 100
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "Destination PIN / postal code.",
+          "maxLength": 20
+        },
+        "country": {
+          "type": "string",
+          "description": "Country name.",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "CartItemRecord": {
+      "title": "CartItemRecord",
+      "description": "Persisted shopping bag line item scoped to a specific user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Catalog product slug identifier.",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "size": {
+          "type": "string",
+          "description": "Selected garment size.",
+          "enum": ["XS", "S", "M", "L", "XL"]
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Line item quantity between 1 and 10."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bag item was added or modified."
+        }
+      },
+      "required": ["userId", "productId", "size", "quantity", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Confirmed customer order containing immutable line items, INR totals, and isolated shipping destination.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "description": "Human-readable order code (e.g., NW-1042).",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Authenticated customer UID who placed the order.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Recipient full name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Recipient email for receipt.",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "Formatted full shipping address.",
+          "minLength": 5,
+          "maxLength": 350
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Selected payment method.",
+          "enum": ["card", "gpay", "cod"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded array (1 to 25 items) of ordered garments."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Order subtotal in INR."
+        },
+        "shipping": {
+          "type": "number",
+          "description": "Shipping fee in INR."
+        },
+        "tax": {
+          "type": "number",
+          "description": "GST amount in INR."
+        },
+        "total": {
+          "type": "number",
+          "description": "Grand total in INR."
+        },
+        "totalItems": {
+          "type": "number",
+          "description": "Total unit count across all items."
+        },
+        "status": {
+          "type": "string",
+          "description": "Order fulfillment status.",
+          "enum": ["confirmed", "cancelled"]
+        },
+        "estimatedDelivery": {
+          "type": "string",
+          "description": "Estimated dispatch/delivery window.",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of order creation."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "customerName",
+        "email",
+        "shippingAddress",
+        "paymentMethod",
+        "items",
+        "subtotal",
+        "shipping",
+        "tax",
+        "total",
+        "totalItems",
+        "status",
+        "estimatedDelivery",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Minimal non-PII user identity record scoped strictly to owner."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII storage (email, phone, shipping address) readable and writable only by the owner."
+    },
+    "/users/{userId}/cart/{cartItemId}": {
+      "schema": { "$ref": "#/entities/CartItemRecord" },
+      "description": "Persistent shopping bag line items owned by the signed-in user."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Customer order confirmations strictly owned and queryable only by the creator userId."
+    }
+  }
+}
