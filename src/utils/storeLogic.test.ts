@@ -47,9 +47,17 @@ import {
 import { PersistedOrder } from '../types/store';
 
 test('catalog enforces ₹3,000–₹6,000 pricing and multiple garments in every category', () => {
-  assert.equal(PRODUCTS_CATALOG.length, 27);
+  assert.equal(PRODUCTS_CATALOG.length, 56);
+
+  const ids = new Set<string>();
+  const skus = new Set<string>();
 
   for (const product of PRODUCTS_CATALOG) {
+    assert.equal(ids.has(product.id), false, `Duplicate product ID: ${product.id}`);
+    assert.equal(skus.has(product.sku), false, `Duplicate SKU: ${product.sku}`);
+    ids.add(product.id);
+    skus.add(product.sku);
+
     assert.equal(
       /^[a-zA-Z0-9_-]{1,100}$/.test(product.id),
       true,
@@ -67,7 +75,7 @@ test('catalog enforces ₹3,000–₹6,000 pricing and multiple garments in ever
     const count = PRODUCTS_CATALOG.filter(
       (p) => p.gender === 'women' && p.category === category
     ).length;
-    assert.equal(count >= 2, true, `Women ${category} has ${count} items`);
+    assert.equal(count >= 5, true, `Women ${category} has ${count} items`);
   }
 
   const menCategories = ['Outerwear', 'Tailoring', 'Knitwear', 'Trousers'] as const;
@@ -75,7 +83,7 @@ test('catalog enforces ₹3,000–₹6,000 pricing and multiple garments in ever
     const count = PRODUCTS_CATALOG.filter(
       (p) => p.gender === 'men' && p.category === category
     ).length;
-    assert.equal(count >= 2, true, `Men ${category} has ${count} items`);
+    assert.equal(count >= 7, true, `Men ${category} has ${count} items`);
   }
 });
 
@@ -87,7 +95,7 @@ test('all editorial and apparel image paths resolve to files inside public/image
     ...PRODUCTS_CATALOG.flatMap((product) => product.images),
   ]);
 
-  assert.equal(imagePaths.size > 20, true);
+  assert.equal(imagePaths.size >= 57, true);
 
   for (const imagePath of imagePaths) {
     assert.equal(
@@ -114,7 +122,7 @@ test('filterProducts filters by gender, category, price range, and search query'
     sortBy: 'featured',
   });
   assert.equal(womenOnly.every((p) => p.gender === 'women'), true);
-  assert.equal(womenOnly.length, 15);
+  assert.equal(womenOnly.length, 28);
 
   const menOnly = filterProducts(PRODUCTS_CATALOG, {
     gender: 'men',
@@ -125,7 +133,7 @@ test('filterProducts filters by gender, category, price range, and search query'
     sortBy: 'featured',
   });
   assert.equal(menOnly.every((p) => p.gender === 'men'), true);
-  assert.equal(menOnly.length, 12);
+  assert.equal(menOnly.length, 28);
 
   const dressesOnly = filterProducts(PRODUCTS_CATALOG, {
     gender: 'women',
@@ -135,7 +143,7 @@ test('filterProducts filters by gender, category, price range, and search query'
     maxPrice: null,
     sortBy: 'featured',
   });
-  assert.equal(dressesOnly.length, 5);
+  assert.equal(dressesOnly.length, 8);
 
   const menOuterwear = filterProducts(PRODUCTS_CATALOG, {
     gender: 'men',
